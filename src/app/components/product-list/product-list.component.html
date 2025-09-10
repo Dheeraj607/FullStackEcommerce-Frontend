@@ -1,0 +1,52 @@
+<div class="toolbar">
+  <!-- Search -->
+  <input [formControl]="search" placeholder="Search products..." (keyup.enter)="onSearch()" />
+
+  <!-- Category -->
+  <select [formControl]="category" (change)="onSearch()">
+    <option value="">All categories</option>
+    <option *ngFor="let c of categories" [value]="c">{{c}}</option>
+  </select>
+
+  <!-- Price filters -->
+  <input type="number" [formControl]="minPrice" placeholder="Min price" />
+  <input type="number" [formControl]="maxPrice" placeholder="Max price" />
+
+  <!-- Buttons -->
+  <button (click)="onSearch()">Apply</button>
+  <button (click)="clearFilters()">Clear</button>
+</div>
+
+
+<div *ngIf="loading" class="loading">Loading...</div>
+<div *ngIf="!loading && products.length === 0">No products found.</div>
+
+<div class="grid">
+  <div class="card" *ngFor="let p of products">
+    <img [src]="p.imageUrl" alt="{{ p.name }}" />
+    <div class="info">
+      <h3>{{ p.name }}</h3>
+      <p class="price">₹{{ p.price }}</p>
+      <p class="stock" [class.out]="!p.isInStock">
+        {{ p.isInStock ? 'In stock' : 'Out of stock' }}
+      </p>
+      <div class="actions">
+        <button (click)="addToCart(p)" [disabled]="!p.isInStock">Add to cart</button>
+        <a [routerLink]="['/product', p.id]">Details</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="pagination" *ngIf="total > pageSize">
+<button (click)="changePage(page - 1)" *ngIf="page > 1">Prev</button>
+<span>Page {{ page }}</span>
+<button (click)="changePage(page + 1)" *ngIf="(page * pageSize) < total">Next</button>
+
+  <select [(ngModel)]="pageSize" (change)="page=1; fetch()">
+    <option [value]="4">4</option>
+    <option [value]="8">8</option>
+    <option [value]="12">12</option>
+  </select>
+  <span class="total">Total: {{ total }}</span>
+</div>
